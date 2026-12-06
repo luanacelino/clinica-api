@@ -1,0 +1,100 @@
+
+/* Configurações gerais */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    background-color: #f4f7fb;
+    color: #263445;
+}
+
+/* Cabeçalho */
+header {
+    background-color: #176b87;
+    color: white;
+    padding: 25px 40px;
+}
+
+header h1 {
+    font-size: 28px;
+    margin-bottom: 5px;
+}
+
+header p {
+    font-size: 14px;
+    color: #dceef3;
+}
+
+/* Menu de navegação */
+nav {
+    background-color: white;
+    padding: 15px 40px;
+    display: flex;
+    gap: 12px;
+    border-bottom: 1px solid #e1e8ef;
+}
+
+nav button {
+    background-color: transparent;
+    border: none;
+    color: #526477;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+nav button:hover {
+    background-color: #e5f2f6;
+    color: #176b87;
+}
+
+/* Conteúdo principal */
+main {
+    padding: 35px 40px;
+}
+
+section {
+    background-color: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+section h2 {
+    color: #176b87;
+    margin-bottom: 15px;
+    font-size: 22px;
+}
+
+section p {
+    color: #657589;
+    line-height: 1.6;
+}
+
+/* Seções internas */
+.secao {
+    display: none;
+}
+
+.registro {
+    background-color: #f8fafc;
+    border: 1px solid #e1e8ef;
+    border-radius: 8px;
+    padding: 18px;
+    margin-top: 15px;
+}
+
+.registro h3 {
+    color: #176b87;
+    margin-bottom: 10px;
+}
+
+.registro p {
+    margin-top: 6px;
+}

@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Clínica - Sistema de Gerenciamento</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Clínica</h1>
+        <p>Sistema de Gerenciamento</p>
+    </header>
+
+    <nav>
+        <button onclick="mostrarSecao('inicio')">Início</button>
+        <button onclick="mostrarSecao('pacientes')">Pacientes</button>
+        <button onclick="mostrarSecao('medicos')">Médicos</button>
+        <button onclick="mostrarSecao('consultas')">Consultas</button>
+    </nav>
+
+    <main>
+
+        <!-- Página inicial -->
+        <section id="inicio">
+            <h2>Bem-vindo ao sistema da clínica!</h2>
+            <p>Gerencie pacientes, médicos e consultas.</p>
+        </section>
+
+        <!-- Gerenciamento de pacientes -->
+        <section id="pacientes" class="secao">
+
+            <h2>Gerenciamento de Pacientes</h2>
+
+            <button onclick="mostrarFormularioPaciente()">
+                Adicionar paciente
+            </button>
+
+            <div id="formularioPaciente"></div>
+
+            <div id="listaPacientes"></div>
+
+        </section>
+
+        <!-- Gerenciamento de médicos -->
+        <section id="medicos" class="secao">
+
+            <h2>Gerenciamento de Médicos</h2>
+
+            <button onclick="mostrarFormularioMedico()">
+                Adicionar médico
+            </button>
+
+            <div id="formularioMedico"></div>
+
+            <div id="listaMedicos"></div>
+
+        </section>
+
+        <!-- Gerenciamento de consultas -->
+        <section id="consultas" class="secao">
+
+            <h2>Gerenciamento de Consultas</h2>
+
+            <button onclick="mostrarFormularioConsulta()">
+                Adicionar consulta
+            </button>
+
+            <div id="formularioConsulta"></div>
+
+            <div id="listaConsultas"></div>
+
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
