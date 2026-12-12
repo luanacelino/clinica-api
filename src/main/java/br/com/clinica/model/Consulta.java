@@ -10,23 +10,13 @@ public class Consulta {
     @Id
     private String id;
 
-    private String pacienteId;
-    private String medicoId;
+    private String pacienteNome;
+    private String medicoNome;
     private String data;
     private String horario;
     private String status;
 
     public Consulta() {
-    }
-
-    public Consulta(String id, String pacienteId, String medicoId,
-                    String data, String horario, String status) {
-        this.id = id;
-        this.pacienteId = pacienteId;
-        this.medicoId = medicoId;
-        this.data = data;
-        this.horario = horario;
-        this.status = status;
     }
 
     public String getId() {
@@ -37,20 +27,20 @@ public class Consulta {
         this.id = id;
     }
 
-    public String getPacienteId() {
-        return pacienteId;
+    public String getPacienteNome() {
+        return pacienteNome;
     }
 
-    public void setPacienteId(String pacienteId) {
-        this.pacienteId = pacienteId;
+    public void setPacienteNome(String pacienteNome) {
+        this.pacienteNome = pacienteNome;
     }
 
-    public String getMedicoId() {
-        return medicoId;
+    public String getMedicoNome() {
+        return medicoNome;
     }
 
-    public void setMedicoId(String medicoId) {
-        this.medicoId = medicoId;
+    public void setMedicoNome(String medicoNome) {
+        this.medicoNome = medicoNome;
     }
 
     public String getData() {

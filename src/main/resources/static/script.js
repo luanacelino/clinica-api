@@ -1,132 +1,95 @@
 
 const API_URL = "http://localhost:8080";
 
-// ==========================================
-// NAVEGAÇÃO ENTRE AS SEÇÕES
-// ==========================================
+
+// ======================================
+// NAVEGAÇÃO
+// ======================================
 
 function mostrarSecao(secao) {
 
-    const secoes = document.querySelectorAll("main section");
-
-    secoes.forEach(function(item) {
-        item.style.display = "none";
+    document.querySelectorAll(".secao").forEach(elemento => {
+        elemento.style.display = "none";
     });
 
     document.getElementById(secao).style.display = "block";
 
-    // Atualiza os dados ao abrir cada seção
-    if (secao === "pacientes") {
-        listarPacientes();
-    }
-
-    if (secao === "medicos") {
-        listarMedicos();
-    }
-
-    if (secao === "consultas") {
-        listarConsultas();
-    }
+    if (secao === "pacientes") listarPacientes();
+    if (secao === "medicos") listarMedicos();
+    if (secao === "consultas") listarConsultas();
 }
 
 
-// ==========================================
-// CRUD DE PACIENTES
-// ==========================================
+// ======================================
+// PACIENTES
+// ======================================
 
-// Listar pacientes
 function listarPacientes() {
 
     fetch(`${API_URL}/pacientes`)
-        .then(response => response.json())
-        .then(pacientes => {
+    .then(res => res.json())
+    .then(pacientes => {
 
-            const lista = document.getElementById("listaPacientes");
+        let lista = document.getElementById("listaPacientes");
+        lista.innerHTML = "";
 
-            if (pacientes.length === 0) {
-                lista.innerHTML = "<p>Nenhum paciente cadastrado.</p>";
-                return;
-            }
+        pacientes.forEach(paciente => {
 
-            lista.innerHTML = "";
+            lista.innerHTML += `
+                <div class="item">
+                    <h3>${paciente.nome}</h3>
+                    <p>CPF: ${paciente.cpf}</p>
+                    <p>Telefone: ${paciente.telefone}</p>
+                    <p>Data de nascimento: ${paciente.dataNascimento}</p>
 
-            pacientes.forEach(paciente => {
+                    <button onclick="editarPaciente('${paciente.id}')">Editar</button>
+                    <button onclick="excluirPaciente('${paciente.id}')">Excluir</button>
+                </div>
+            `;
 
-                lista.innerHTML += `
-                    <div class="registro">
-                        <h3>${paciente.nome}</h3>
-
-                        <p><strong>CPF:</strong> ${paciente.cpf}</p>
-                        <p><strong>Telefone:</strong> ${paciente.telefone}</p>
-                        <p><strong>Data de nascimento:</strong> ${paciente.dataNascimento}</p>
-
-                        <button onclick="editarPaciente('${paciente.id}')">
-                            Editar
-                        </button>
-
-                        <button onclick="excluirPaciente('${paciente.id}')">
-                            Excluir
-                        </button>
-                    </div>
-                `;
-            });
-
-        })
-        .catch(error => {
-            console.error("Erro ao buscar pacientes:", error);
         });
+
+    })
+    .catch(erro => console.log("Erro ao listar pacientes:", erro));
 }
 
 
-// Exibir formulário de cadastro de paciente
-function mostrarFormularioPaciente() {
+function mostrarFormularioPaciente(paciente = null) {
 
-    const formulario = document.getElementById("formularioPaciente");
+    document.getElementById("formularioPaciente").innerHTML = `
 
-    formulario.innerHTML = `
-        <div class="registro">
-            <h3>Cadastrar paciente</h3>
+        <form onsubmit="${paciente ? `atualizarPaciente(event, '${paciente.id}')` : 'cadastrarPaciente(event)'}">
 
-            <form onsubmit="cadastrarPaciente(event)">
+            <label>Nome:</label>
+            <input type="text" id="nomePaciente" value="${paciente ? paciente.nome : ''}" required>
 
-                <p>Nome:</p>
-                <input type="text" id="nomePaciente" required>
+            <label>CPF:</label>
+            <input type="text" id="cpfPaciente" value="${paciente ? paciente.cpf : ''}" required>
 
-                <p>CPF:</p>
-                <input type="text" id="cpfPaciente" required>
+            <label>Telefone:</label>
+            <input type="text" id="telefonePaciente" value="${paciente ? paciente.telefone : ''}" required>
 
-                <p>Telefone:</p>
-                <input type="text" id="telefonePaciente" required>
+            <label>Data de nascimento:</label>
+            <input type="date" id="dataNascimentoPaciente" value="${paciente ? paciente.dataNascimento : ''}" required>
 
-                <p>Data de nascimento:</p>
-                <input type="date" id="dataNascimentoPaciente" required>
+            <button type="submit">${paciente ? "Atualizar" : "Cadastrar"}</button>
+            <button type="button" onclick="fecharFormularioPaciente()">Cancelar</button>
 
-                <br><br>
-
-                <button type="submit">Salvar paciente</button>
-
-                <button type="button" onclick="fecharFormularioPaciente()">
-                    Cancelar
-                </button>
-
-            </form>
-        </div>
+        </form>
     `;
 }
 
 
-// Fechar formulário de paciente
 function fecharFormularioPaciente() {
     document.getElementById("formularioPaciente").innerHTML = "";
 }
 
 
-// Cadastrar paciente
 function cadastrarPaciente(event) {
 
     event.preventDefault();
 
-    const paciente = {
+    let paciente = {
         nome: document.getElementById("nomePaciente").value,
         cpf: document.getElementById("cpfPaciente").value,
         telefone: document.getElementById("telefonePaciente").value,
@@ -135,98 +98,32 @@ function cadastrarPaciente(event) {
 
     fetch(`${API_URL}/pacientes`, {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(paciente)
     })
-        .then(response => {
-
-            if (!response.ok) {
-                throw new Error("Não foi possível cadastrar o paciente.");
-            }
-
-            return response.json();
-        })
-        .then(data => {
-
-            alert("Paciente cadastrado com sucesso!");
-
-            fecharFormularioPaciente();
-
-            listarPacientes();
-
-        })
-        .catch(error => {
-            console.error("Erro ao cadastrar paciente:", error);
-            alert("Erro ao cadastrar paciente.");
-        });
+    .then(res => res.json())
+    .then(() => {
+        fecharFormularioPaciente();
+        listarPacientes();
+    })
+    .catch(erro => console.log("Erro ao cadastrar paciente:", erro));
 }
 
 
-// Buscar paciente e exibir formulário de edição
 function editarPaciente(id) {
 
     fetch(`${API_URL}/pacientes/${id}`)
-        .then(response => {
-
-            if (!response.ok) {
-                throw new Error("Não foi possível buscar o paciente.");
-            }
-
-            return response.json();
-        })
-        .then(paciente => {
-
-            const formulario = document.getElementById("formularioPaciente");
-
-            formulario.innerHTML = `
-                <div class="registro">
-                    <h3>Editar paciente</h3>
-
-                    <form onsubmit="atualizarPaciente(event, '${paciente.id}')">
-
-                        <p>Nome:</p>
-                        <input type="text" id="nomePaciente"
-                            value="${paciente.nome}" required>
-
-                        <p>CPF:</p>
-                        <input type="text" id="cpfPaciente"
-                            value="${paciente.cpf}" required>
-
-                        <p>Telefone:</p>
-                        <input type="text" id="telefonePaciente"
-                            value="${paciente.telefone}" required>
-
-                        <p>Data de nascimento:</p>
-                        <input type="date" id="dataNascimentoPaciente"
-                            value="${paciente.dataNascimento}" required>
-
-                        <br><br>
-
-                        <button type="submit">Salvar alterações</button>
-
-                        <button type="button" onclick="fecharFormularioPaciente()">
-                            Cancelar
-                        </button>
-
-                    </form>
-                </div>
-            `;
-        })
-        .catch(error => {
-            console.error("Erro ao buscar paciente:", error);
-            alert("Erro ao carregar os dados do paciente.");
-        });
+    .then(res => res.json())
+    .then(paciente => mostrarFormularioPaciente(paciente))
+    .catch(erro => console.log("Erro ao buscar paciente:", erro));
 }
 
 
-// Atualizar paciente
 function atualizarPaciente(event, id) {
 
     event.preventDefault();
 
-    const paciente = {
+    let paciente = {
         nome: document.getElementById("nomePaciente").value,
         cpf: document.getElementById("cpfPaciente").value,
         telefone: document.getElementById("telefonePaciente").value,
@@ -235,161 +132,101 @@ function atualizarPaciente(event, id) {
 
     fetch(`${API_URL}/pacientes/${id}`, {
         method: "PUT",
-        headers: {
-            "Content-Type": "application/json"
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(paciente)
     })
-        .then(response => {
-
-            if (!response.ok) {
-                throw new Error("Não foi possível atualizar o paciente.");
-            }
-
-            return response.json();
-        })
-        .then(data => {
-
-            alert("Paciente atualizado com sucesso!");
-
-            fecharFormularioPaciente();
-
-            listarPacientes();
-
-        })
-        .catch(error => {
-            console.error("Erro ao atualizar paciente:", error);
-            alert("Erro ao atualizar paciente.");
-        });
+    .then(res => res.json())
+    .then(() => {
+        fecharFormularioPaciente();
+        listarPacientes();
+    })
+    .catch(erro => console.log("Erro ao atualizar paciente:", erro));
 }
 
 
-// Excluir paciente
 function excluirPaciente(id) {
 
-    const confirmar = confirm("Deseja realmente excluir este paciente?");
-
-    if (confirmar) {
+    if (confirm("Deseja excluir este paciente?")) {
 
         fetch(`${API_URL}/pacientes/${id}`, {
             method: "DELETE"
         })
-            .then(response => {
-
-                if (!response.ok) {
-                    throw new Error("Não foi possível excluir o paciente.");
-                }
-
-                alert("Paciente excluído com sucesso!");
-
-                listarPacientes();
-
-            })
-            .catch(error => {
-                console.error("Erro ao excluir paciente:", error);
-                alert("Erro ao excluir paciente.");
-            });
+        .then(() => listarPacientes())
+        .catch(erro => console.log("Erro ao excluir paciente:", erro));
     }
 }
 
 
-// ==========================================
-// CRUD DE MÉDICOS
-// ==========================================
+// ======================================
+// MÉDICOS
+// ======================================
 
-// Listar médicos
 function listarMedicos() {
 
     fetch(`${API_URL}/medicos`)
-        .then(response => response.json())
-        .then(medicos => {
+    .then(res => res.json())
+    .then(medicos => {
 
-            const lista = document.getElementById("listaMedicos");
+        let lista = document.getElementById("listaMedicos");
+        lista.innerHTML = "";
 
-            if (medicos.length === 0) {
-                lista.innerHTML = "<p>Nenhum médico cadastrado.</p>";
-                return;
-            }
+        medicos.forEach(medico => {
 
-            lista.innerHTML = "";
+            lista.innerHTML += `
+                <div class="item">
+                    <h3>${medico.nome}</h3>
+                    <p>CRM: ${medico.crm}</p>
+                    <p>Especialidade: ${medico.especialidade}</p>
+                    <p>Telefone: ${medico.telefone}</p>
 
-            medicos.forEach(medico => {
+                    <button onclick="editarMedico('${medico.id}')">Editar</button>
+                    <button onclick="excluirMedico('${medico.id}')">Excluir</button>
+                </div>
+            `;
 
-                lista.innerHTML += `
-                    <div class="registro">
-                        <h3>${medico.nome}</h3>
-
-                        <p><strong>CRM:</strong> ${medico.crm}</p>
-                        <p><strong>Especialidade:</strong> ${medico.especialidade}</p>
-                        <p><strong>Telefone:</strong> ${medico.telefone}</p>
-
-                        <button onclick="editarMedico('${medico.id}')">
-                            Editar
-                        </button>
-
-                        <button onclick="excluirMedico('${medico.id}')">
-                            Excluir
-                        </button>
-                    </div>
-                `;
-            });
-
-        })
-        .catch(error => {
-            console.error("Erro ao buscar médicos:", error);
         });
+
+    })
+    .catch(erro => console.log("Erro ao listar médicos:", erro));
 }
 
 
-// Exibir formulário de cadastro de médico
-function mostrarFormularioMedico() {
+function mostrarFormularioMedico(medico = null) {
 
-    const formulario = document.getElementById("formularioMedico");
+    document.getElementById("formularioMedico").innerHTML = `
 
-    formulario.innerHTML = `
-        <div class="registro">
-            <h3>Cadastrar médico</h3>
+        <form onsubmit="${medico ? `atualizarMedico(event, '${medico.id}')` : 'cadastrarMedico(event)'}">
 
-            <form onsubmit="cadastrarMedico(event)">
+            <label>Nome:</label>
+            <input type="text" id="nomeMedico" value="${medico ? medico.nome : ''}" required>
 
-                <p>Nome:</p>
-                <input type="text" id="nomeMedico" required>
+            <label>CRM:</label>
+            <input type="text" id="crmMedico" value="${medico ? medico.crm : ''}" required>
 
-                <p>CRM:</p>
-                <input type="text" id="crmMedico" required>
+            <label>Especialidade:</label>
+            <input type="text" id="especialidadeMedico" value="${medico ? medico.especialidade : ''}" required>
 
-                <p>Especialidade:</p>
-                <input type="text" id="especialidadeMedico" required>
+            <label>Telefone:</label>
+            <input type="text" id="telefoneMedico" value="${medico ? medico.telefone : ''}" required>
 
-                <p>Telefone:</p>
-                <input type="text" id="telefoneMedico" required>
+            <button type="submit">${medico ? "Atualizar" : "Cadastrar"}</button>
+            <button type="button" onclick="fecharFormularioMedico()">Cancelar</button>
 
-                <br><br>
-
-                <button type="submit">Salvar médico</button>
-
-                <button type="button" onclick="fecharFormularioMedico()">
-                    Cancelar
-                </button>
-
-            </form>
-        </div>
+        </form>
     `;
 }
 
 
-// Fechar formulário de médico
 function fecharFormularioMedico() {
     document.getElementById("formularioMedico").innerHTML = "";
 }
 
 
-// Cadastrar médico
 function cadastrarMedico(event) {
 
     event.preventDefault();
 
-    const medico = {
+    let medico = {
         nome: document.getElementById("nomeMedico").value,
         crm: document.getElementById("crmMedico").value,
         especialidade: document.getElementById("especialidadeMedico").value,
@@ -398,98 +235,32 @@ function cadastrarMedico(event) {
 
     fetch(`${API_URL}/medicos`, {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(medico)
     })
-        .then(response => {
-
-            if (!response.ok) {
-                throw new Error("Não foi possível cadastrar o médico.");
-            }
-
-            return response.json();
-        })
-        .then(data => {
-
-            alert("Médico cadastrado com sucesso!");
-
-            fecharFormularioMedico();
-
-            listarMedicos();
-
-        })
-        .catch(error => {
-            console.error("Erro ao cadastrar médico:", error);
-            alert("Erro ao cadastrar médico.");
-        });
+    .then(res => res.json())
+    .then(() => {
+        fecharFormularioMedico();
+        listarMedicos();
+    })
+    .catch(erro => console.log("Erro ao cadastrar médico:", erro));
 }
 
 
-// Buscar médico e exibir formulário de edição
 function editarMedico(id) {
 
     fetch(`${API_URL}/medicos/${id}`)
-        .then(response => {
-
-            if (!response.ok) {
-                throw new Error("Não foi possível buscar o médico.");
-            }
-
-            return response.json();
-        })
-        .then(medico => {
-
-            const formulario = document.getElementById("formularioMedico");
-
-            formulario.innerHTML = `
-                <div class="registro">
-                    <h3>Editar médico</h3>
-
-                    <form onsubmit="atualizarMedico(event, '${medico.id}')">
-
-                        <p>Nome:</p>
-                        <input type="text" id="nomeMedico"
-                            value="${medico.nome}" required>
-
-                        <p>CRM:</p>
-                        <input type="text" id="crmMedico"
-                            value="${medico.crm}" required>
-
-                        <p>Especialidade:</p>
-                        <input type="text" id="especialidadeMedico"
-                            value="${medico.especialidade}" required>
-
-                        <p>Telefone:</p>
-                        <input type="text" id="telefoneMedico"
-                            value="${medico.telefone}" required>
-
-                        <br><br>
-
-                        <button type="submit">Salvar alterações</button>
-
-                        <button type="button" onclick="fecharFormularioMedico()">
-                            Cancelar
-                        </button>
-
-                    </form>
-                </div>
-            `;
-        })
-        .catch(error => {
-            console.error("Erro ao buscar médico:", error);
-            alert("Erro ao carregar os dados do médico.");
-        });
+    .then(res => res.json())
+    .then(medico => mostrarFormularioMedico(medico))
+    .catch(erro => console.log("Erro ao buscar médico:", erro));
 }
 
 
-// Atualizar médico
 function atualizarMedico(event, id) {
 
     event.preventDefault();
 
-    const medico = {
+    let medico = {
         nome: document.getElementById("nomeMedico").value,
         crm: document.getElementById("crmMedico").value,
         especialidade: document.getElementById("especialidadeMedico").value,
@@ -498,171 +269,191 @@ function atualizarMedico(event, id) {
 
     fetch(`${API_URL}/medicos/${id}`, {
         method: "PUT",
-        headers: {
-            "Content-Type": "application/json"
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(medico)
     })
-        .then(response => {
-
-            if (!response.ok) {
-                throw new Error("Não foi possível atualizar o médico.");
-            }
-
-            return response.json();
-        })
-        .then(data => {
-
-            alert("Médico atualizado com sucesso!");
-
-            fecharFormularioMedico();
-
-            listarMedicos();
-
-        })
-        .catch(error => {
-            console.error("Erro ao atualizar médico:", error);
-            alert("Erro ao atualizar médico.");
-        });
+    .then(res => res.json())
+    .then(() => {
+        fecharFormularioMedico();
+        listarMedicos();
+    })
+    .catch(erro => console.log("Erro ao atualizar médico:", erro));
 }
 
 
-// Excluir médico
 function excluirMedico(id) {
 
-    const confirmar = confirm("Deseja realmente excluir este médico?");
-
-    if (confirmar) {
+    if (confirm("Deseja excluir este médico?")) {
 
         fetch(`${API_URL}/medicos/${id}`, {
             method: "DELETE"
         })
-            .then(response => {
-
-                if (!response.ok) {
-                    throw new Error("Não foi possível excluir o médico.");
-                }
-
-                alert("Médico excluído com sucesso!");
-
-                listarMedicos();
-
-            })
-            .catch(error => {
-                console.error("Erro ao excluir médico:", error);
-                alert("Erro ao excluir médico.");
-            });
+        .then(() => listarMedicos())
+        .catch(erro => console.log("Erro ao excluir médico:", erro));
     }
 }
 
 
-// ==========================================
-// CRUD DE CONSULTAS
-// ==========================================
+// ======================================
+// CONSULTAS
+// ======================================
 
-// Listar consultas
 function listarConsultas() {
 
     fetch(`${API_URL}/consultas`)
-        .then(response => response.json())
-        .then(consultas => {
+    .then(res => res.json())
+    .then(consultas => {
 
-            const lista = document.getElementById("listaConsultas");
+        let lista = document.getElementById("listaConsultas");
+        lista.innerHTML = "";
 
-            if (consultas.length === 0) {
-                lista.innerHTML = "<p>Nenhuma consulta cadastrada.</p>";
-                return;
-            }
+        consultas.forEach(consulta => {
 
-            lista.innerHTML = "";
+            lista.innerHTML += `
+                <div class="item">
+                    <h3>Consulta</h3>
 
-            consultas.forEach(consulta => {
+                    <p>Paciente: ${consulta.pacienteNome}</p>
+                    <p>Médico: ${consulta.medicoNome}</p>
+                    <p>Data: ${consulta.data}</p>
+                    <p>Horário: ${consulta.horario}</p>
+                    <p>Status: ${consulta.status}</p>
 
-                lista.innerHTML += `
-                    <div class="registro">
-                        <h3>Consulta ${consulta.id}</h3>
+                    <button onclick="editarConsulta('${consulta.id}')">Editar</button>
+                    <button onclick="excluirConsulta('${consulta.id}')">Excluir</button>
+                </div>
+            `;
 
-                        <p><strong>Paciente:</strong> ${consulta.pacienteId}</p>
-                        <p><strong>Médico:</strong> ${consulta.medicoId}</p>
-                        <p><strong>Data:</strong> ${consulta.data}</p>
-                        <p><strong>Horário:</strong> ${consulta.horario}</p>
-                        <p><strong>Status:</strong> ${consulta.status}</p>
-
-                        <button onclick="editarConsulta('${consulta.id}')">
-                            Editar
-                        </button>
-
-                        <button onclick="excluirConsulta('${consulta.id}')">
-                            Excluir
-                        </button>
-                    </div>
-                `;
-            });
-
-        })
-        .catch(error => {
-            console.error("Erro ao buscar consultas:", error);
         });
+
+    })
+    .catch(erro => console.log("Erro ao listar consultas:", erro));
 }
 
 
-// Exibir formulário de cadastro de consulta
-function mostrarFormularioConsulta() {
+// ======================================
+// FORMULÁRIO DE CONSULTA
+// ======================================
 
-    const formulario = document.getElementById("formularioConsulta");
+function mostrarFormularioConsulta(consulta = null) {
 
-    formulario.innerHTML = `
-        <div class="registro">
-            <h3>Cadastrar consulta</h3>
+    Promise.all([
+        fetch(`${API_URL}/pacientes`).then(res => res.json()),
+        fetch(`${API_URL}/medicos`).then(res => res.json())
+    ])
+    .then(([pacientes, medicos]) => {
 
-            <form onsubmit="cadastrarConsulta(event)">
+        // Sugestões dos pacientes cadastrados
+        let opcoesPacientes = pacientes.map(paciente => `
+            <option value="${paciente.nome}">
+        `).join("");
 
-                <p>ID do paciente:</p>
-                <input type="text" id="pacienteIdConsulta" required>
+        // Sugestões dos médicos cadastrados
+        let opcoesMedicos = medicos.map(medico => `
+            <option value="${medico.nome}">
+        `).join("");
 
-                <p>ID do médico:</p>
-                <input type="text" id="medicoIdConsulta" required>
+        document.getElementById("formularioConsulta").innerHTML = `
 
-                <p>Data:</p>
-                <input type="date" id="dataConsulta" required>
+            <form onsubmit="${consulta ? `atualizarConsulta(event, '${consulta.id}')` : 'cadastrarConsulta(event)'}">
 
-                <p>Horário:</p>
-                <input type="time" id="horarioConsulta" required>
+                <h3>${consulta ? "Editar consulta" : "Cadastrar consulta"}</h3>
 
-                <p>Status:</p>
-                <input type="text" id="statusConsulta" required>
+                <label>Nome do paciente:</label>
+                <input
+                    type="text"
+                    id="pacienteNomeConsulta"
+                    list="listaPacientesConsulta"
+                    placeholder="Digite o nome do paciente"
+                    value="${consulta ? consulta.pacienteNome : ''}"
+                    required
+                >
 
-                <br><br>
+                <datalist id="listaPacientesConsulta">
+                    ${opcoesPacientes}
+                </datalist>
 
-                <button type="submit">Salvar consulta</button>
+                <label>Nome do médico:</label>
+                <input
+                    type="text"
+                    id="medicoNomeConsulta"
+                    list="listaMedicosConsulta"
+                    placeholder="Digite o nome do médico"
+                    value="${consulta ? consulta.medicoNome : ''}"
+                    required
+                >
+
+                <datalist id="listaMedicosConsulta">
+                    ${opcoesMedicos}
+                </datalist>
+
+                <label>Data:</label>
+                <input
+                    type="date"
+                    id="dataConsulta"
+                    value="${consulta ? consulta.data : ''}"
+                    required
+                >
+
+                <label>Horário:</label>
+                <input
+                    type="time"
+                    id="horarioConsulta"
+                    value="${consulta ? consulta.horario : ''}"
+                    required
+                >
+
+                <label>Status:</label>
+                <input
+                    type="text"
+                    id="statusConsulta"
+                    value="${consulta ? consulta.status : ''}"
+                    required
+                >
+
+                <button type="submit">
+                    ${consulta ? "Atualizar consulta" : "Cadastrar consulta"}
+                </button>
 
                 <button type="button" onclick="fecharFormularioConsulta()">
                     Cancelar
                 </button>
 
             </form>
-        </div>
-    `;
+        `;
+
+    })
+    .catch(erro => console.log("Erro ao carregar pacientes e médicos:", erro));
 }
 
 
-// Fechar formulário de consulta
 function fecharFormularioConsulta() {
+
     document.getElementById("formularioConsulta").innerHTML = "";
+
 }
 
 
-// Cadastrar consulta
+// ======================================
+// CADASTRAR CONSULTA
+// ======================================
+
 function cadastrarConsulta(event) {
 
     event.preventDefault();
 
-    const consulta = {
-        pacienteId: document.getElementById("pacienteIdConsulta").value,
-        medicoId: document.getElementById("medicoIdConsulta").value,
+    let consulta = {
+
+        pacienteNome: document.getElementById("pacienteNomeConsulta").value,
+
+        medicoNome: document.getElementById("medicoNomeConsulta").value,
+
         data: document.getElementById("dataConsulta").value,
+
         horario: document.getElementById("horarioConsulta").value,
+
         status: document.getElementById("statusConsulta").value
+
     };
 
     fetch(`${API_URL}/consultas`, {
@@ -672,102 +463,56 @@ function cadastrarConsulta(event) {
         },
         body: JSON.stringify(consulta)
     })
-        .then(response => {
+    .then(res => res.json())
+    .then(() => {
 
-            if (!response.ok) {
-                throw new Error("Não foi possível cadastrar a consulta.");
-            }
+        fecharFormularioConsulta();
+        listarConsultas();
 
-            return response.json();
-        })
-        .then(data => {
+    })
+    .catch(erro => console.log("Erro ao cadastrar consulta:", erro));
 
-            alert("Consulta cadastrada com sucesso!");
-
-            fecharFormularioConsulta();
-
-            listarConsultas();
-
-        })
-        .catch(error => {
-            console.error("Erro ao cadastrar consulta:", error);
-            alert("Erro ao cadastrar consulta.");
-        });
 }
 
 
-// Buscar consulta e exibir formulário de edição
+// ======================================
+// EDITAR CONSULTA
+// ======================================
+
 function editarConsulta(id) {
 
     fetch(`${API_URL}/consultas/${id}`)
-        .then(response => {
+    .then(res => res.json())
+    .then(consulta => {
 
-            if (!response.ok) {
-                throw new Error("Não foi possível buscar a consulta.");
-            }
+        mostrarFormularioConsulta(consulta);
 
-            return response.json();
-        })
-        .then(consulta => {
+    })
+    .catch(erro => console.log("Erro ao buscar consulta:", erro));
 
-            const formulario = document.getElementById("formularioConsulta");
-
-            formulario.innerHTML = `
-                <div class="registro">
-                    <h3>Editar consulta</h3>
-
-                    <form onsubmit="atualizarConsulta(event, '${consulta.id}')">
-
-                        <p>ID do paciente:</p>
-                        <input type="text" id="pacienteIdConsulta"
-                            value="${consulta.pacienteId}" required>
-
-                        <p>ID do médico:</p>
-                        <input type="text" id="medicoIdConsulta"
-                            value="${consulta.medicoId}" required>
-
-                        <p>Data:</p>
-                        <input type="date" id="dataConsulta"
-                            value="${consulta.data}" required>
-
-                        <p>Horário:</p>
-                        <input type="time" id="horarioConsulta"
-                            value="${consulta.horario}" required>
-
-                        <p>Status:</p>
-                        <input type="text" id="statusConsulta"
-                            value="${consulta.status}" required>
-
-                        <br><br>
-
-                        <button type="submit">Salvar alterações</button>
-
-                        <button type="button" onclick="fecharFormularioConsulta()">
-                            Cancelar
-                        </button>
-
-                    </form>
-                </div>
-            `;
-        })
-        .catch(error => {
-            console.error("Erro ao buscar consulta:", error);
-            alert("Erro ao carregar os dados da consulta.");
-        });
 }
 
 
-// Atualizar consulta
+// ======================================
+// ATUALIZAR CONSULTA
+// ======================================
+
 function atualizarConsulta(event, id) {
 
     event.preventDefault();
 
-    const consulta = {
-        pacienteId: document.getElementById("pacienteIdConsulta").value,
-        medicoId: document.getElementById("medicoIdConsulta").value,
+    let consulta = {
+
+        pacienteNome: document.getElementById("pacienteNomeConsulta").value,
+
+        medicoNome: document.getElementById("medicoNomeConsulta").value,
+
         data: document.getElementById("dataConsulta").value,
+
         horario: document.getElementById("horarioConsulta").value,
+
         status: document.getElementById("statusConsulta").value
+
     };
 
     fetch(`${API_URL}/consultas/${id}`, {
@@ -777,54 +522,41 @@ function atualizarConsulta(event, id) {
         },
         body: JSON.stringify(consulta)
     })
-        .then(response => {
+    .then(res => res.json())
+    .then(() => {
 
-            if (!response.ok) {
-                throw new Error("Não foi possível atualizar a consulta.");
-            }
+        fecharFormularioConsulta();
+        listarConsultas();
 
-            return response.json();
-        })
-        .then(data => {
+    })
+    .catch(erro => console.log("Erro ao atualizar consulta:", erro));
 
-            alert("Consulta atualizada com sucesso!");
-
-            fecharFormularioConsulta();
-
-            listarConsultas();
-
-        })
-        .catch(error => {
-            console.error("Erro ao atualizar consulta:", error);
-            alert("Erro ao atualizar consulta.");
-        });
 }
 
 
-// Excluir consulta
+// ======================================
+// EXCLUIR CONSULTA
+// ======================================
+
 function excluirConsulta(id) {
 
-    const confirmar = confirm("Deseja realmente excluir esta consulta?");
-
-    if (confirmar) {
+    if (confirm("Deseja realmente excluir esta consulta?")) {
 
         fetch(`${API_URL}/consultas/${id}`, {
             method: "DELETE"
         })
-            .then(response => {
+        .then(() => listarConsultas())
+        .catch(erro => console.log("Erro ao excluir consulta:", erro));
 
-                if (!response.ok) {
-                    throw new Error("Não foi possível excluir a consulta.");
-                }
-
-                alert("Consulta excluída com sucesso!");
-
-                listarConsultas();
-
-            })
-            .catch(error => {
-                console.error("Erro ao excluir consulta:", error);
-                alert("Erro ao excluir consulta.");
-            });
     }
+
 }
+
+
+// ======================================
+// INICIALIZAÇÃO
+// ======================================
+
+document.addEventListener("DOMContentLoaded", function() {
+    mostrarSecao("inicio");
+});
